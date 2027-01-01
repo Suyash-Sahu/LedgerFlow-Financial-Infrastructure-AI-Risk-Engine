@@ -89,9 +89,9 @@ foreach ($file in $files) {
 }
 foreach ($file in $files) { Move-Item -LiteralPath $file.FullName -Destination $PWD }
 Remove-Item -LiteralPath ./ledgerflow
-New-Item -ItemType Directory -Path docs,ops,risk,tests,worker,src/server,src/lib
+New-Item -ItemType Directory -Force -Path docs,ops,risk,tests,worker,src/server,src/lib
 npm install zod server-only
-npm install -D vitest @redocly/cli openapi-typescript
+npm install -D @types/node@24 vitest @redocly/cli openapi-typescript
 npm pkg set "scripts.test=vitest run" "scripts.typecheck=tsc --noEmit" "scripts.contract=redocly lint LedgerFlow-OpenAPI.yaml --extends=minimal" "scripts.types=openapi-typescript LedgerFlow-OpenAPI.yaml -o src/lib/api.generated.ts"
 ```
 
@@ -102,8 +102,8 @@ npm pkg set "scripts.test=vitest run" "scripts.typecheck=tsc --noEmit" "scripts.
 
 **Test before continuing**
 
-- [ ] Load http://localhost:3000 and check the TEST label. Confirm missing configuration fails closed and inspect client assets for secrets.
-- [ ] Stop development, run `npm run typecheck`, `npm run lint` and `npm run build`. Check `git status --short` for sensitive files and unexpected nested repositories.
+- [x] Load http://localhost:3000 and check the TEST label. Confirm missing configuration fails closed and inspect client assets for secrets.
+- [x] Stop development, run `npm run typecheck`, `npm run lint` and `npm run build`. Check `git status --short` for sensitive files and unexpected nested repositories.
 
 **Pass:** A clean install passes configuration tests and builds without external services. Record actual versions in README.
 

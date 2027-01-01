@@ -3713,6 +3713,8 @@ components:
             - PUBLISH
             - ARCHIVE
         not:
+          properties:
+            pricePaise: {}
           required:
           - pricePaise
     StartOrder:
