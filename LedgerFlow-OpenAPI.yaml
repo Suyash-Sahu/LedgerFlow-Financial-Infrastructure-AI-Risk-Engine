@@ -1,0 +1,4044 @@
+openapi: 3.0.3
+info:
+  title: LedgerFlow and SkillHub Academy
+  version: 1.2.0
+  description: Reconstructed from PRD 1.2. O owner, F finance, R reviewer, V auditor. Letters are alternatives.
+    Plus requires fresh MFA. Authenticate and authorize every call. Use private no-store responses. Scope command
+    UUIDs by principal, operation and target. Reject changed payloads on replay. Times are UTC with inclusive from
+    and exclusive to. Business dates use Asia/Kolkata. Amounts are integer INR paise.
+servers:
+- url: /api/v1
+paths:
+  /session:
+    get:
+      operationId: getSession
+      tags:
+      - session
+      summary: Bootstrap mode and CSRF token. Return staff identity only for a valid session.
+      security: []
+      x-access: Public
+      responses:
+        '200':
+          description: Bootstrap mode and CSRF token. Return staff identity only for a valid session.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Session'
+          headers:
+            Set-Cookie:
+              schema:
+                type: string
+                minLength: 1
+              description: Host-only, Secure, HttpOnly, SameSite=Lax, Path=/. Rotate or expire as appropriate.
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '429':
+          $ref: '#/components/responses/Problem'
+        '503':
+          $ref: '#/components/responses/Problem'
+  /session/logout:
+    post:
+      operationId: postSessionLogout
+      tags:
+      - session
+      summary: Clear local session and cookies. End the identity session through the configured logout flow.
+      security:
+      - staff: []
+      x-access: Staff
+      parameters:
+      - $ref: '#/components/parameters/Origin'
+      - $ref: '#/components/parameters/Csrf'
+      responses:
+        '204':
+          description: Clear local session and cookies. End the identity session through the configured logout flow.
+          headers:
+            Set-Cookie:
+              schema:
+                type: string
+                minLength: 1
+              description: Host-only, Secure, HttpOnly, SameSite=Lax, Path=/. Rotate or expire as appropriate.
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '429':
+          $ref: '#/components/responses/Problem'
+        '503':
+          $ref: '#/components/responses/Problem'
+  /overview:
+    get:
+      operationId: getOverview
+      tags:
+      - overview
+      summary: Totals for the selected reporting window and outstanding work as of the response time.
+      security:
+      - staff: []
+      x-access: Staff
+      parameters:
+      - $ref: '#/components/parameters/filterFrom'
+      - $ref: '#/components/parameters/filterTo'
+      responses:
+        '200':
+          description: Totals for the selected reporting window and outstanding work as of the response time.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Overview'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '429':
+          $ref: '#/components/responses/Problem'
+        '503':
+          $ref: '#/components/responses/Problem'
+  /members:
+    get:
+      operationId: getMembers
+      tags:
+      - members
+      summary: List provisioned staff, roles and account states.
+      security:
+      - staff: []
+      x-access: O
+      parameters:
+      - $ref: '#/components/parameters/filterCursor'
+      - $ref: '#/components/parameters/filterLimit'
+      - $ref: '#/components/parameters/filterRole'
+      - $ref: '#/components/parameters/filterActive'
+      responses:
+        '200':
+          description: List provisioned staff, roles and account states.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MemberList'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '429':
+          $ref: '#/components/responses/Problem'
+        '503':
+          $ref: '#/components/responses/Problem'
+    post:
+      operationId: postMembers
+      tags:
+      - members
+      summary: Enrol a verified Keycloak subject with one role. Reject duplicate subjects.
+      security:
+      - staff: []
+      x-access: O+
+      x-max-mfa-age-seconds: 300
+      parameters:
+      - $ref: '#/components/parameters/Origin'
+      - $ref: '#/components/parameters/Csrf'
+      - $ref: '#/components/parameters/Command'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AddMember'
+      responses:
+        '201':
+          description: Enrol a verified Keycloak subject with one role. Reject duplicate subjects.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Member'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '429':
+          $ref: '#/components/responses/Problem'
+        '503':
+          $ref: '#/components/responses/Problem'
+  /members/{id}:
+    patch:
+      operationId: patchMembersId
+      tags:
+      - members
+      summary: Change role or disable a member. Require version and preserve at least one active owner.
+      security:
+      - staff: []
+      x-access: O+
+      x-max-mfa-age-seconds: 300
+      parameters:
+      - $ref: '#/components/parameters/Id'
+      - $ref: '#/components/parameters/Origin'
+      - $ref: '#/components/parameters/Csrf'
+      - $ref: '#/components/parameters/Command'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ChangeMember'
+      responses:
+        '200':
+          description: Change role or disable a member. Require version and preserve at least one active owner.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Member'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '429':
+          $ref: '#/components/responses/Problem'
+        '503':
+          $ref: '#/components/responses/Problem'
+  /integration:
+    get:
+      operationId: getIntegration
+      tags:
+      - integration
+      summary: Return mode, last accepted webhook, queue lag and connector readiness without secrets.
+      security:
+      - staff: []
+      x-access: O
+      responses:
+        '200':
+          description: Return mode, last accepted webhook, queue lag and connector readiness without secrets.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Integration'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '429':
+          $ref: '#/components/responses/Problem'
+        '503':
+          $ref: '#/components/responses/Problem'
+  /audit:
+    get:
+      operationId: getAudit
+      tags:
+      - audit
+      summary: Browse actions by time, actor, resource and trace. Redact sensitive fields.
+      security:
+      - staff: []
+      x-access: OV
+      parameters:
+      - $ref: '#/components/parameters/filterCursor'
+      - $ref: '#/components/parameters/filterLimit'
+      - $ref: '#/components/parameters/filterFrom'
+      - $ref: '#/components/parameters/filterTo'
+      - $ref: '#/components/parameters/filterActorId'
+      - $ref: '#/components/parameters/filterResource'
+      - $ref: '#/components/parameters/filterTraceId'
+      responses:
+        '200':
+          description: Browse actions by time, actor, resource and trace. Redact sensitive fields.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuditList'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '429':
+          $ref: '#/components/responses/Problem'
+        '503':
+          $ref: '#/components/responses/Problem'
+  /notifications:
+    get:
+      operationId: getNotifications
+      tags:
+      - notifications
+      summary: List only the signed-in member’s alerts and unseen count.
+      security:
+      - staff: []
+      x-access: Staff
+      parameters:
+      - $ref: '#/components/parameters/filterCursor'
+      - $ref: '#/components/parameters/filterLimit'
+      responses:
+        '200':
+          description: List only the signed-in member’s alerts and unseen count.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NoticeList'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '429':
+          $ref: '#/components/responses/Problem'
+        '503':
+          $ref: '#/components/responses/Problem'
+  /notifications/{id}/read:
+    post:
+      operationId: postNotificationsIdRead
+      tags:
+      - notifications
+      summary: Mark own alert read. Repeats keep the first read timestamp.
+      security:
+      - staff: []
+      x-access: Staff
+      parameters:
+      - $ref: '#/components/parameters/Id'
+      - $ref: '#/components/parameters/Origin'
+      - $ref: '#/components/parameters/Csrf'
+      responses:
+        '200':
+          description: Mark own alert read. Repeats keep the first read timestamp.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Notice'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '429':
+          $ref: '#/components/responses/Problem'
+        '503':
+          $ref: '#/components/responses/Problem'
+  /requests:
+    get:
+      operationId: getRequests
+      tags:
+      - requests
+      summary: Filter payment requests by status, time or exact business reference.
+      security:
+      - staff: []
+      x-access: Staff
+      parameters:
+      - $ref: '#/components/parameters/filterCursor'
+      - $ref: '#/components/parameters/filterLimit'
+      - $ref: '#/components/parameters/filterFrom'
+      - $ref: '#/components/parameters/filterTo'
+      - $ref: '#/components/parameters/filterStatus'
+      - $ref: '#/components/parameters/filterReference'
+      responses:
+        '200':
+          description: Filter payment requests by status, time or exact business reference.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CollectionList'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '429':
+          $ref: '#/components/responses/Problem'
+        '503':
+          $ref: '#/components/responses/Problem'
+    post:
+      operationId: postRequests
+      tags:
+      - requests
+      summary: Save unique business reference, purpose, INR amount and expiry. Return a draft.
+      security:
+      - staff: []
+      x-access: OF
+      parameters:
+      - $ref: '#/components/parameters/Origin'
+      - $ref: '#/components/parameters/Csrf'
+      - $ref: '#/components/parameters/Command'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateRequest'
+      responses:
+        '201':
+          description: Save unique business reference, purpose, INR amount and expiry. Return a draft.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Collection'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '429':
+          $ref: '#/components/responses/Problem'
+        '503':
+          $ref: '#/components/responses/Problem'
+  /requests/{id}:
+    get:
+      operationId: getRequestsId
+      tags:
+      - requests
+      summary: View lifecycle and checkout reference without exposing the secret link.
+      security:
+      - staff: []
+      x-access: Staff
+      parameters:
+      - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          description: View lifecycle and checkout reference without exposing the secret link.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Collection'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '429':
+          $ref: '#/components/responses/Problem'
+        '503':
+          $ref: '#/components/responses/Problem'
+  /requests/{id}/link:
+    post:
+      operationId: postRequestsIdLink
+      tags:
+      - requests
+      summary: Issue or rotate a checkout grant for a draft or open request. Show URL once.
+      security:
+      - staff: []
+      x-access: OF
+      parameters:
+      - $ref: '#/components/parameters/Id'
+      - $ref: '#/components/parameters/Origin'
+      - $ref: '#/components/parameters/Csrf'
+      - $ref: '#/components/parameters/Command'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Version'
+      responses:
+        '201':
+          description: Issue or rotate a checkout grant for a draft or open request. Show URL once.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Link'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '429':
+          $ref: '#/components/responses/Problem'
+        '503':
+          $ref: '#/components/responses/Problem'
+  /requests/{id}/cancel:
+    post:
+      operationId: postRequestsIdCancel
+      tags:
+      - requests
+      summary: Stop new checkout sessions if unpaid. Flag any later capture for investigation.
+      security:
+      - staff: []
+      x-access: OF
+      parameters:
+      - $ref: '#/components/parameters/Id'
+      - $ref: '#/components/parameters/Origin'
+      - $ref: '#/components/parameters/Csrf'
+      - $ref: '#/components/parameters/Command'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VersionReason'
+      responses:
+        '200':
+          description: Stop new checkout sessions if unpaid. Flag any later capture for investigation.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Collection'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '429':
+          $ref: '#/components/responses/Problem'
+        '503':
+          $ref: '#/components/responses/Problem'
+  /checkout/session:
+    post:
+      operationId: postCheckoutSession
+      tags:
+      - checkout
+      summary: Redeem a high-entropy URL fragment for a short-lived scoped cookie and CSRF token.
+      security: []
+      x-access: Public
+      parameters:
+      - $ref: '#/components/parameters/Origin'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Redeem'
+      responses:
+        '200':
+          description: Redeem a high-entropy URL fragment for a short-lived scoped cookie and CSRF token.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Checkout'
+          headers:
+            Set-Cookie:
+              schema:
+                type: string
+                minLength: 1
+              description: Host-only, Secure, HttpOnly, SameSite=Lax, Path=/. Rotate or expire as appropriate.
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '429':
+          $ref: '#/components/responses/Problem'
+        '503':
+          $ref: '#/components/responses/Problem'
+  /checkout/order:
+    post:
+      operationId: postCheckoutOrder
+      tags:
+      - checkout
+      summary: Get or schedule one provider order per request. Poll status until ready.
+      security:
+      - checkout: []
+      x-access: Guest
+      parameters:
+      - $ref: '#/components/parameters/Origin'
+      - $ref: '#/components/parameters/Csrf'
+      - $ref: '#/components/parameters/Command'
+      responses:
+        '202':
+          description: Get or schedule one provider order per request. Poll status until ready.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '429':
+          $ref: '#/components/responses/Problem'
+        '503':
+          $ref: '#/components/responses/Problem'
+  /checkout/verify:
+    post:
+      operationId: postCheckoutVerify
+      tags:
+      - checkout
+      summary: Validate signed checkout fields against the stored order and queue a provider fetch.
+      security:
+      - checkout: []
+      x-access: Guest
+      parameters:
+      - $ref: '#/components/parameters/Origin'
+      - $ref: '#/components/parameters/Csrf'
+      - $ref: '#/components/parameters/Command'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Callback'
+      responses:
+        '202':
+          description: Validate signed checkout fields against the stored order and queue a provider fetch.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Checkout'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '429':
+          $ref: '#/components/responses/Problem'
+        '503':
+          $ref: '#/components/responses/Problem'
+  /checkout/status:
+    get:
+      operationId: getCheckoutStatus
+      tags:
+      - checkout
+      summary: Show confirmation, pending state or retry eligibility for this request only.
+      security:
+      - checkout: []
+      x-access: Guest
+      responses:
+        '200':
+          description: Show confirmation, pending state or retry eligibility for this request only.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Checkout'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '429':
+          $ref: '#/components/responses/Problem'
+        '503':
+          $ref: '#/components/responses/Problem'
+  /webhooks/razorpay:
+    post:
+      operationId: postWebhooksRazorpay
+      tags:
+      - webhooks
+      summary: Authenticate raw bytes, deduplicate and persist a minimal event before acknowledgement.
+      security:
+      - signature: []
+      x-access: Provider
+      description: Verify signature over original bytes before parsing. Commit unique event and work before 204.
+        Duplicate committed IDs return 204.
+      parameters:
+      - $ref: '#/components/parameters/EventId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Event'
+      responses:
+        '204':
+          description: Authenticate raw bytes, deduplicate and persist a minimal event before acknowledgement.
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '429':
+          $ref: '#/components/responses/Problem'
+        '503':
+          $ref: '#/components/responses/Problem'
+  /payments:
+    get:
+      operationId: getPayments
+      tags:
+      - payments
+      summary: Filter by provider status, date, request or exact provider payment ID.
+      security:
+      - staff: []
+      x-access: Staff
+      parameters:
+      - $ref: '#/components/parameters/filterCursor'
+      - $ref: '#/components/parameters/filterLimit'
+      - $ref: '#/components/parameters/filterFrom'
+      - $ref: '#/components/parameters/filterTo'
+      - $ref: '#/components/parameters/filterStatus'
+      - $ref: '#/components/parameters/filterRequestId'
+      - $ref: '#/components/parameters/filterProviderPaymentId'
+      responses:
+        '200':
+          description: Filter by provider status, date, request or exact provider payment ID.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaymentList'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '429':
+          $ref: '#/components/responses/Problem'
+        '503':
+          $ref: '#/components/responses/Problem'
+  /payments/{id}:
+    get:
+      operationId: getPaymentsId
+      tags:
+      - payments
+      summary: Show attempts, posted amounts, refund reservations and linked journal IDs.
+      security:
+      - staff: []
+      x-access: Staff
+      parameters:
+      - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          description: Show attempts, posted amounts, refund reservations and linked journal IDs.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Payment'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '429':
+          $ref: '#/components/responses/Problem'
+        '503':
+          $ref: '#/components/responses/Problem'
+  /payments/{id}/sync:
+    post:
+      operationId: postPaymentsIdSync
+      tags:
+      - payments
+      summary: Enqueue a read-only provider refresh. Collapse outstanding jobs for the same payment.
+      security:
+      - staff: []
+      x-access: OF
+      parameters:
+      - $ref: '#/components/parameters/Id'
+      - $ref: '#/components/parameters/Origin'
+      - $ref: '#/components/parameters/Csrf'
+      - $ref: '#/components/parameters/Command'
+      responses:
+        '202':
+          description: Enqueue a read-only provider refresh. Collapse outstanding jobs for the same payment.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Job'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '429':
+          $ref: '#/components/responses/Problem'
+        '503':
+          $ref: '#/components/responses/Problem'
+  /payments/{id}/refunds:
+    post:
+      operationId: postPaymentsIdRefunds
+      tags:
+      - payments
+      summary: Reserve the requested amount and record the reason. Reject excess or unresolved cases.
+      security:
+      - staff: []
+      x-access: OF+
+      x-max-mfa-age-seconds: 300
+      parameters:
+      - $ref: '#/components/parameters/Id'
+      - $ref: '#/components/parameters/Origin'
+      - $ref: '#/components/parameters/Csrf'
+      - $ref: '#/components/parameters/Command'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RefundInput'
+      responses:
+        '201':
+          description: Reserve the requested amount and record the reason. Reject excess or unresolved cases.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Refund'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '429':
+          $ref: '#/components/responses/Problem'
+        '503':
+          $ref: '#/components/responses/Problem'
+  /refunds:
+    get:
+      operationId: getRefunds
+      tags:
+      - refunds
+      summary: List requested, submitting, pending, processed, rejected and failed items.
+      security:
+      - staff: []
+      x-access: Staff
+      parameters:
+      - $ref: '#/components/parameters/filterCursor'
+      - $ref: '#/components/parameters/filterLimit'
+      - $ref: '#/components/parameters/filterFrom'
+      - $ref: '#/components/parameters/filterTo'
+      - $ref: '#/components/parameters/filterStatus'
+      - $ref: '#/components/parameters/filterPaymentId'
+      responses:
+        '200':
+          description: List requested, submitting, pending, processed, rejected and failed items.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RefundList'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '429':
+          $ref: '#/components/responses/Problem'
+        '503':
+          $ref: '#/components/responses/Problem'
+  /refunds/{id}:
+    get:
+      operationId: getRefundsId
+      tags:
+      - refunds
+      summary: Show initiator, decision, provider IDs, status and error category.
+      security:
+      - staff: []
+      x-access: Staff
+      parameters:
+      - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          description: Show initiator, decision, provider IDs, status and error category.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Refund'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '429':
+          $ref: '#/components/responses/Problem'
+        '503':
+          $ref: '#/components/responses/Problem'
+  /refunds/{id}/decision:
+    post:
+      operationId: postRefundsIdDecision
+      tags:
+      - refunds
+      summary: Approve or reject once with a reason. Queue approved work or release reservation.
+      security:
+      - staff: []
+      x-access: OF+
+      x-max-mfa-age-seconds: 300
+      parameters:
+      - $ref: '#/components/parameters/Id'
+      - $ref: '#/components/parameters/Origin'
+      - $ref: '#/components/parameters/Csrf'
+      - $ref: '#/components/parameters/Command'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Decision'
+      responses:
+        '202':
+          description: Approve or reject once with a reason. Queue approved work or release reservation.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Refund'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '429':
+          $ref: '#/components/responses/Problem'
+        '503':
+          $ref: '#/components/responses/Problem'
+  /ledger/accounts:
+    get:
+      operationId: getLedgerAccounts
+      tags:
+      - ledger
+      summary: Return account codes and debit and credit totals for the requested window.
+      security:
+      - staff: []
+      x-access: OFV
+      parameters:
+      - $ref: '#/components/parameters/filterFrom'
+      - $ref: '#/components/parameters/filterTo'
+      responses:
+        '200':
+          description: Return account codes and debit and credit totals for the requested window.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Accounts'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '429':
+          $ref: '#/components/responses/Problem'
+        '503':
+          $ref: '#/components/responses/Problem'
+  /ledger/journals:
+    get:
+      operationId: getLedgerJournals
+      tags:
+      - ledger
+      summary: Filter postings by account, source ID, type and time window.
+      security:
+      - staff: []
+      x-access: OFV
+      parameters:
+      - $ref: '#/components/parameters/filterCursor'
+      - $ref: '#/components/parameters/filterLimit'
+      - $ref: '#/components/parameters/filterFrom'
+      - $ref: '#/components/parameters/filterTo'
+      - $ref: '#/components/parameters/filterAccount'
+      - $ref: '#/components/parameters/filterSourceId'
+      - $ref: '#/components/parameters/filterType'
+      responses:
+        '200':
+          description: Filter postings by account, source ID, type and time window.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JournalList'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '429':
+          $ref: '#/components/responses/Problem'
+        '503':
+          $ref: '#/components/responses/Problem'
+  /ledger/journals/{id}:
+    get:
+      operationId: getLedgerJournalsId
+      tags:
+      - ledger
+      summary: Show immutable header, entries, posting time and source references.
+      security:
+      - staff: []
+      x-access: OFV
+      parameters:
+      - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          description: Show immutable header, entries, posting time and source references.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Journal'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '429':
+          $ref: '#/components/responses/Problem'
+        '503':
+          $ref: '#/components/responses/Problem'
+  /reconciliation/runs:
+    post:
+      operationId: postReconciliationRuns
+      tags:
+      - reconciliation
+      summary: Schedule a bounded payment and refund comparison or an enabled settlement report.
+      security:
+      - staff: []
+      x-access: OF
+      parameters:
+      - $ref: '#/components/parameters/Origin'
+      - $ref: '#/components/parameters/Csrf'
+      - $ref: '#/components/parameters/Command'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RunInput'
+      responses:
+        '202':
+          description: Schedule a bounded payment and refund comparison or an enabled settlement report.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Run'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '429':
+          $ref: '#/components/responses/Problem'
+        '503':
+          $ref: '#/components/responses/Problem'
+    get:
+      operationId: getReconciliationRuns
+      tags:
+      - reconciliation
+      summary: List runs, coverage, pages read, comparison counts and completion state.
+      security:
+      - staff: []
+      x-access: OFV
+      parameters:
+      - $ref: '#/components/parameters/filterCursor'
+      - $ref: '#/components/parameters/filterLimit'
+      - $ref: '#/components/parameters/filterFrom'
+      - $ref: '#/components/parameters/filterTo'
+      - $ref: '#/components/parameters/filterBusinessDate'
+      - $ref: '#/components/parameters/filterType'
+      responses:
+        '200':
+          description: List runs, coverage, pages read, comparison counts and completion state.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RunList'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '429':
+          $ref: '#/components/responses/Problem'
+        '503':
+          $ref: '#/components/responses/Problem'
+  /reconciliation/runs/{id}:
+    get:
+      operationId: getReconciliationRunsId
+      tags:
+      - reconciliation
+      summary: Show a run and its coverage watermark. Never count partial runs as clean.
+      security:
+      - staff: []
+      x-access: OFV
+      parameters:
+      - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          description: Show a run and its coverage watermark. Never count partial runs as clean.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Run'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '429':
+          $ref: '#/components/responses/Problem'
+        '503':
+          $ref: '#/components/responses/Problem'
+  /reconciliation/issues:
+    get:
+      operationId: getReconciliationIssues
+      tags:
+      - reconciliation
+      summary: Filter open differences by run, entity ID and category.
+      security:
+      - staff: []
+      x-access: OFV
+      parameters:
+      - $ref: '#/components/parameters/filterCursor'
+      - $ref: '#/components/parameters/filterLimit'
+      - $ref: '#/components/parameters/filterRunId'
+      - $ref: '#/components/parameters/filterEntityId'
+      - $ref: '#/components/parameters/filterCategory'
+      responses:
+        '200':
+          description: Filter open differences by run, entity ID and category.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IssueList'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '429':
+          $ref: '#/components/responses/Problem'
+        '503':
+          $ref: '#/components/responses/Problem'
+  /reconciliation/issues/{id}/review:
+    post:
+      operationId: postReconciliationIssuesIdReview
+      tags:
+      - reconciliation
+      summary: Record investigation notes or submit for recheck. Only a confirmed match can resolve a difference.
+      security:
+      - staff: []
+      x-access: OF
+      parameters:
+      - $ref: '#/components/parameters/Id'
+      - $ref: '#/components/parameters/Origin'
+      - $ref: '#/components/parameters/Csrf'
+      - $ref: '#/components/parameters/Command'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Review'
+      responses:
+        '200':
+          description: Record investigation notes or submit for recheck. Only a confirmed match can resolve a difference.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Issue'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '429':
+          $ref: '#/components/responses/Problem'
+        '503':
+          $ref: '#/components/responses/Problem'
+  /risk/assessments/{id}:
+    get:
+      operationId: getRiskAssessmentsId
+      tags:
+      - risk
+      summary: Fetch a payment’s evidence, rule hits, assessment version and model availability by payment ID.
+      security:
+      - staff: []
+      x-access: ORV
+      parameters:
+      - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          description: Fetch a payment’s evidence, rule hits, assessment version and model availability by payment
+            ID.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Assessment'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '429':
+          $ref: '#/components/responses/Problem'
+        '503':
+          $ref: '#/components/responses/Problem'
+  /risk/cases:
+    get:
+      operationId: getRiskCases
+      tags:
+      - risk
+      summary: Filter queue by priority, assignee and disposition. Highest priority then oldest first.
+      security:
+      - staff: []
+      x-access: ORV
+      parameters:
+      - $ref: '#/components/parameters/filterCursor'
+      - $ref: '#/components/parameters/filterLimit'
+      - $ref: '#/components/parameters/filterPriority'
+      - $ref: '#/components/parameters/filterAssigneeId'
+      - $ref: '#/components/parameters/filterDisposition'
+      responses:
+        '200':
+          description: Filter queue by priority, assignee and disposition. Highest priority then oldest first.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CaseList'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '429':
+          $ref: '#/components/responses/Problem'
+        '503':
+          $ref: '#/components/responses/Problem'
+  /risk/cases/{id}:
+    get:
+      operationId: getRiskCasesId
+      tags:
+      - risk
+      summary: Read feature evidence, assignment, assessment and review history.
+      security:
+      - staff: []
+      x-access: ORV
+      parameters:
+      - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          description: Read feature evidence, assignment, assessment and review history.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Case'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '429':
+          $ref: '#/components/responses/Problem'
+        '503':
+          $ref: '#/components/responses/Problem'
+  /risk/cases/{id}/claim:
+    post:
+      operationId: postRiskCasesIdClaim
+      tags:
+      - risk
+      summary: Claim an unassigned case. Owner may take over a stale claim with an audit entry.
+      security:
+      - staff: []
+      x-access: OR
+      parameters:
+      - $ref: '#/components/parameters/Id'
+      - $ref: '#/components/parameters/Origin'
+      - $ref: '#/components/parameters/Csrf'
+      - $ref: '#/components/parameters/Command'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Version'
+      responses:
+        '200':
+          description: Claim an unassigned case. Owner may take over a stale claim with an audit entry.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Case'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '429':
+          $ref: '#/components/responses/Problem'
+        '503':
+          $ref: '#/components/responses/Problem'
+  /risk/cases/{id}/decision:
+    post:
+      operationId: postRiskCasesIdDecision
+      tags:
+      - risk
+      summary: Record reviewer outcome and reason. A reviewer must own the active claim.
+      security:
+      - staff: []
+      x-access: OR
+      parameters:
+      - $ref: '#/components/parameters/Id'
+      - $ref: '#/components/parameters/Origin'
+      - $ref: '#/components/parameters/Csrf'
+      - $ref: '#/components/parameters/Command'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Disposition'
+      responses:
+        '200':
+          description: Record reviewer outcome and reason. A reviewer must own the active claim.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Case'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '429':
+          $ref: '#/components/responses/Problem'
+        '503':
+          $ref: '#/components/responses/Problem'
+  /risk/model:
+    get:
+      operationId: getRiskModel
+      tags:
+      - risk
+      summary: Show eligibility, active version, evaluation window, health and review metrics if available.
+      security:
+      - staff: []
+      x-access: ORV
+      responses:
+        '200':
+          description: Show eligibility, active version, evaluation window, health and review metrics if available.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Model'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '429':
+          $ref: '#/components/responses/Problem'
+        '503':
+          $ref: '#/components/responses/Problem'
+  /store/courses:
+    get:
+      operationId: getStoreCourses
+      tags:
+      - store
+      summary: List available courses and prices. No protected text or private media URLs.
+      security: []
+      x-access: Public
+      parameters:
+      - $ref: '#/components/parameters/filterCursor'
+      - $ref: '#/components/parameters/filterLimit'
+      responses:
+        '200':
+          description: List available courses and prices. No protected text or private media URLs.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CourseList'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '429':
+          $ref: '#/components/responses/Problem'
+        '503':
+          $ref: '#/components/responses/Problem'
+  /store/courses/{id}:
+    get:
+      operationId: getStoreCoursesId
+      tags:
+      - store
+      summary: Return the published description, syllabus and price version.
+      security: []
+      x-access: Public
+      parameters:
+      - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          description: Return the published description, syllabus and price version.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Course'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '429':
+          $ref: '#/components/responses/Problem'
+        '503':
+          $ref: '#/components/responses/Problem'
+  /store/session:
+    get:
+      operationId: getStoreSession
+      tags:
+      - store
+      summary: Bootstrap mode, learner identity if signed in and learner CSRF.
+      security: []
+      x-access: Public
+      responses:
+        '200':
+          description: Bootstrap mode, learner identity if signed in and learner CSRF.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LearnerSession'
+          headers:
+            Set-Cookie:
+              schema:
+                type: string
+                minLength: 1
+              description: Host-only, Secure, HttpOnly, SameSite=Lax, Path=/. Rotate or expire as appropriate.
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '429':
+          $ref: '#/components/responses/Problem'
+        '503':
+          $ref: '#/components/responses/Problem'
+  /store/logout:
+    post:
+      operationId: postStoreLogout
+      tags:
+      - store
+      summary: End the local learner session and clear its checkout cookie.
+      security:
+      - learner: []
+      x-access: Student
+      parameters:
+      - $ref: '#/components/parameters/Origin'
+      - $ref: '#/components/parameters/Csrf'
+      responses:
+        '204':
+          description: End the local learner session and clear its checkout cookie.
+          headers:
+            Set-Cookie:
+              schema:
+                type: string
+                minLength: 1
+              description: Host-only, Secure, HttpOnly, SameSite=Lax, Path=/. Rotate or expire as appropriate.
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '429':
+          $ref: '#/components/responses/Problem'
+        '503':
+          $ref: '#/components/responses/Problem'
+  /store/orders:
+    post:
+      operationId: postStoreOrders
+      tags:
+      - store
+      summary: Snapshot price and bind the learner to one course request. Reject stale course version.
+      security:
+      - learner: []
+      x-access: Student
+      parameters:
+      - $ref: '#/components/parameters/Origin'
+      - $ref: '#/components/parameters/Csrf'
+      - $ref: '#/components/parameters/Command'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StartOrder'
+      responses:
+        '201':
+          description: Snapshot price and bind the learner to one course request. Reject stale course version.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Purchase'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '429':
+          $ref: '#/components/responses/Problem'
+        '503':
+          $ref: '#/components/responses/Problem'
+    get:
+      operationId: getStoreOrders
+      tags:
+      - store
+      summary: Return own purchase history and pending, refunded or active access.
+      security:
+      - learner: []
+      x-access: Student
+      parameters:
+      - $ref: '#/components/parameters/filterCursor'
+      - $ref: '#/components/parameters/filterLimit'
+      - $ref: '#/components/parameters/filterFrom'
+      - $ref: '#/components/parameters/filterTo'
+      responses:
+        '200':
+          description: Return own purchase history and pending, refunded or active access.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PurchaseList'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '429':
+          $ref: '#/components/responses/Problem'
+        '503':
+          $ref: '#/components/responses/Problem'
+  /store/orders/{id}:
+    get:
+      operationId: getStoreOrdersId
+      tags:
+      - store
+      summary: View receipt reference, status and refund request for one owned order.
+      security:
+      - learner: []
+      x-access: Student
+      parameters:
+      - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          description: View receipt reference, status and refund request for one owned order.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Purchase'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '429':
+          $ref: '#/components/responses/Problem'
+        '503':
+          $ref: '#/components/responses/Problem'
+  /store/orders/{id}/pay:
+    post:
+      operationId: postStoreOrdersIdPay
+      tags:
+      - store
+      summary: Resume the same unpaid request. Set scoped checkout cookie and issue checkout CSRF.
+      security:
+      - learner: []
+      x-access: Student
+      parameters:
+      - $ref: '#/components/parameters/Id'
+      - $ref: '#/components/parameters/Origin'
+      - $ref: '#/components/parameters/Csrf'
+      - $ref: '#/components/parameters/Command'
+      responses:
+        '200':
+          description: Resume the same unpaid request. Set scoped checkout cookie and issue checkout CSRF.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Checkout'
+          headers:
+            Set-Cookie:
+              schema:
+                type: string
+                minLength: 1
+              description: Host-only, Secure, HttpOnly, SameSite=Lax, Path=/. Rotate or expire as appropriate.
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '429':
+          $ref: '#/components/responses/Problem'
+        '503':
+          $ref: '#/components/responses/Problem'
+  /store/lessons/{id}:
+    get:
+      operationId: getStoreLessonsId
+      tags:
+      - store
+      summary: Recheck active enrollment and lesson ownership at every read.
+      security:
+      - learner: []
+      x-access: Student
+      parameters:
+      - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          description: Recheck active enrollment and lesson ownership at every read.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Lesson'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '429':
+          $ref: '#/components/responses/Problem'
+        '503':
+          $ref: '#/components/responses/Problem'
+  /store/orders/{id}/support:
+    post:
+      operationId: postStoreOrdersIdSupport
+      tags:
+      - store
+      summary: Request refund or flag a missing receipt, duplicate charge or access problem. No direct refund.
+      security:
+      - learner: []
+      x-access: Student
+      parameters:
+      - $ref: '#/components/parameters/Id'
+      - $ref: '#/components/parameters/Origin'
+      - $ref: '#/components/parameters/Csrf'
+      - $ref: '#/components/parameters/Command'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SupportInput'
+      responses:
+        '201':
+          description: Request refund or flag a missing receipt, duplicate charge or access problem. No direct refund.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Ticket'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '429':
+          $ref: '#/components/responses/Problem'
+        '503':
+          $ref: '#/components/responses/Problem'
+  /academy/courses:
+    get:
+      operationId: getAcademyCourses
+      tags:
+      - academy
+      summary: Include drafts and archived courses in the staff view.
+      security:
+      - staff: []
+      x-access: O
+      parameters:
+      - $ref: '#/components/parameters/filterCursor'
+      - $ref: '#/components/parameters/filterLimit'
+      responses:
+        '200':
+          description: Include drafts and archived courses in the staff view.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CourseList'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '429':
+          $ref: '#/components/responses/Problem'
+        '503':
+          $ref: '#/components/responses/Problem'
+    post:
+      operationId: postAcademyCourses
+      tags:
+      - academy
+      summary: Create a draft with original lesson content and an INR price.
+      security:
+      - staff: []
+      x-access: O+
+      x-max-mfa-age-seconds: 300
+      parameters:
+      - $ref: '#/components/parameters/Origin'
+      - $ref: '#/components/parameters/Csrf'
+      - $ref: '#/components/parameters/Command'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CourseInput'
+      responses:
+        '201':
+          description: Create a draft with original lesson content and an INR price.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Course'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '429':
+          $ref: '#/components/responses/Problem'
+        '503':
+          $ref: '#/components/responses/Problem'
+  /academy/courses/{id}:
+    patch:
+      operationId: patchAcademyCoursesId
+      tags:
+      - academy
+      summary: Publish, archive or change the price by version. Preserve sold terms and lessons.
+      security:
+      - staff: []
+      x-access: O+
+      x-max-mfa-age-seconds: 300
+      parameters:
+      - $ref: '#/components/parameters/Id'
+      - $ref: '#/components/parameters/Origin'
+      - $ref: '#/components/parameters/Csrf'
+      - $ref: '#/components/parameters/Command'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Revision'
+      responses:
+        '200':
+          description: Publish, archive or change the price by version. Preserve sold terms and lessons.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Course'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '429':
+          $ref: '#/components/responses/Problem'
+        '503':
+          $ref: '#/components/responses/Problem'
+  /academy/orders:
+    get:
+      operationId: getAcademyOrders
+      tags:
+      - academy
+      summary: Locate an order by business reference, request ID or payment ID.
+      security:
+      - staff: []
+      x-access: OF
+      parameters:
+      - $ref: '#/components/parameters/filterCursor'
+      - $ref: '#/components/parameters/filterLimit'
+      - $ref: '#/components/parameters/filterFrom'
+      - $ref: '#/components/parameters/filterTo'
+      - $ref: '#/components/parameters/filterReference'
+      - $ref: '#/components/parameters/filterRequestId'
+      - $ref: '#/components/parameters/filterPaymentId'
+      responses:
+        '200':
+          description: Locate an order by business reference, request ID or payment ID.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PurchaseList'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '429':
+          $ref: '#/components/responses/Problem'
+        '503':
+          $ref: '#/components/responses/Problem'
+  /academy/orders/{id}:
+    get:
+      operationId: getAcademyOrdersId
+      tags:
+      - academy
+      summary: Inspect payment and enrollment history with the matching reference.
+      security:
+      - staff: []
+      x-access: OF
+      parameters:
+      - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          description: Inspect payment and enrollment history with the matching reference.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Purchase'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '429':
+          $ref: '#/components/responses/Problem'
+        '503':
+          $ref: '#/components/responses/Problem'
+  /academy/orders/{id}/sync:
+    post:
+      operationId: postAcademyOrdersIdSync
+      tags:
+      - academy
+      summary: Verify the payment and recalculate enrollment. Cannot force paid status.
+      security:
+      - staff: []
+      x-access: OF
+      parameters:
+      - $ref: '#/components/parameters/Id'
+      - $ref: '#/components/parameters/Origin'
+      - $ref: '#/components/parameters/Csrf'
+      - $ref: '#/components/parameters/Command'
+      responses:
+        '202':
+          description: Verify the payment and recalculate enrollment. Cannot force paid status.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Job'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '429':
+          $ref: '#/components/responses/Problem'
+        '503':
+          $ref: '#/components/responses/Problem'
+  /academy/tickets:
+    get:
+      operationId: getAcademyTickets
+      tags:
+      - academy
+      summary: Filter complaints and refund requests by state and order.
+      security:
+      - staff: []
+      x-access: OF
+      parameters:
+      - $ref: '#/components/parameters/filterCursor'
+      - $ref: '#/components/parameters/filterLimit'
+      - $ref: '#/components/parameters/filterState'
+      - $ref: '#/components/parameters/filterOrderId'
+      responses:
+        '200':
+          description: Filter complaints and refund requests by state and order.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TicketList'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '429':
+          $ref: '#/components/responses/Problem'
+        '503':
+          $ref: '#/components/responses/Problem'
+  /academy/tickets/{id}/review:
+    post:
+      operationId: postAcademyTicketsIdReview
+      tags:
+      - academy
+      summary: Record a decision. Connect a matching ledger refund when applicable. No payout here.
+      security:
+      - staff: []
+      x-access: OF+
+      x-max-mfa-age-seconds: 300
+      parameters:
+      - $ref: '#/components/parameters/Id'
+      - $ref: '#/components/parameters/Origin'
+      - $ref: '#/components/parameters/Csrf'
+      - $ref: '#/components/parameters/Command'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TicketReview'
+      responses:
+        '200':
+          description: Record a decision. Connect a matching ledger refund when applicable. No payout here.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Ticket'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '429':
+          $ref: '#/components/responses/Problem'
+        '503':
+          $ref: '#/components/responses/Problem'
+components:
+  securitySchemes:
+    staff:
+      type: apiKey
+      in: cookie
+      name: __Host-lf-staff
+    learner:
+      type: apiKey
+      in: cookie
+      name: __Host-lf-learner
+    checkout:
+      type: apiKey
+      in: cookie
+      name: __Host-lf-checkout
+    signature:
+      type: apiKey
+      in: header
+      name: X-Razorpay-Signature
+  parameters:
+    Csrf:
+      name: X-CSRF-TOKEN
+      in: header
+      required: true
+      schema:
+        type: string
+        minLength: 1
+    Command:
+      name: Idempotency-Key
+      in: header
+      required: true
+      schema:
+        type: string
+        format: uuid
+    Origin:
+      name: Origin
+      in: header
+      required: true
+      schema:
+        type: string
+        minLength: 1
+    EventId:
+      name: X-Razorpay-Event-Id
+      in: header
+      required: true
+      schema:
+        type: string
+        minLength: 1
+    Id:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    filterFrom:
+      name: from
+      in: query
+      required: false
+      schema:
+        type: string
+        format: date-time
+    filterTo:
+      name: to
+      in: query
+      required: false
+      schema:
+        type: string
+        format: date-time
+    filterCursor:
+      name: cursor
+      in: query
+      required: false
+      schema:
+        type: string
+        minLength: 1
+    filterLimit:
+      name: limit
+      in: query
+      required: false
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 25
+    filterRole:
+      name: role
+      in: query
+      required: false
+      schema:
+        type: string
+        enum:
+        - OWNER
+        - FINANCE
+        - REVIEWER
+        - AUDITOR
+    filterActive:
+      name: active
+      in: query
+      required: false
+      schema:
+        type: boolean
+    filterActorId:
+      name: actorId
+      in: query
+      required: false
+      schema:
+        type: string
+        format: uuid
+    filterResource:
+      name: resource
+      in: query
+      required: false
+      schema:
+        type: string
+        minLength: 1
+    filterTraceId:
+      name: traceId
+      in: query
+      required: false
+      schema:
+        type: string
+        minLength: 1
+    filterStatus:
+      name: status
+      in: query
+      required: false
+      schema:
+        type: string
+        minLength: 1
+    filterReference:
+      name: reference
+      in: query
+      required: false
+      schema:
+        type: string
+        minLength: 1
+    filterRequestId:
+      name: requestId
+      in: query
+      required: false
+      schema:
+        type: string
+        format: uuid
+    filterProviderPaymentId:
+      name: providerPaymentId
+      in: query
+      required: false
+      schema:
+        type: string
+        minLength: 1
+    filterPaymentId:
+      name: paymentId
+      in: query
+      required: false
+      schema:
+        type: string
+        format: uuid
+    filterAccount:
+      name: account
+      in: query
+      required: false
+      schema:
+        type: string
+        minLength: 1
+    filterSourceId:
+      name: sourceId
+      in: query
+      required: false
+      schema:
+        type: string
+        minLength: 1
+    filterType:
+      name: type
+      in: query
+      required: false
+      schema:
+        type: string
+        minLength: 1
+    filterBusinessDate:
+      name: businessDate
+      in: query
+      required: false
+      schema:
+        type: string
+        format: date
+    filterRunId:
+      name: runId
+      in: query
+      required: false
+      schema:
+        type: string
+        format: uuid
+    filterEntityId:
+      name: entityId
+      in: query
+      required: false
+      schema:
+        type: string
+        minLength: 1
+    filterCategory:
+      name: category
+      in: query
+      required: false
+      schema:
+        type: string
+        minLength: 1
+    filterPriority:
+      name: priority
+      in: query
+      required: false
+      schema:
+        type: string
+        minLength: 1
+    filterAssigneeId:
+      name: assigneeId
+      in: query
+      required: false
+      schema:
+        type: string
+        format: uuid
+    filterDisposition:
+      name: disposition
+      in: query
+      required: false
+      schema:
+        type: string
+        minLength: 1
+    filterState:
+      name: state
+      in: query
+      required: false
+      schema:
+        type: string
+        minLength: 1
+    filterOrderId:
+      name: orderId
+      in: query
+      required: false
+      schema:
+        type: string
+        format: uuid
+  responses:
+    Problem:
+      description: Request failed. Include Retry-After when known.
+      headers:
+        Retry-After:
+          schema:
+            type: string
+            minLength: 1
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+  schemas:
+    Problem:
+      type: object
+      additionalProperties: false
+      required:
+      - code
+      - title
+      - status
+      - traceId
+      properties:
+        code:
+          type: string
+          minLength: 1
+        title:
+          type: string
+          minLength: 1
+        status:
+          type: integer
+          minimum: 0
+          maximum: 9007199254740991
+        traceId:
+          type: string
+          minLength: 1
+    Member:
+      type: object
+      additionalProperties: false
+      required:
+      - id
+      - displayName
+      - role
+      - active
+      - version
+      properties:
+        id:
+          type: string
+          format: uuid
+        displayName:
+          type: string
+          minLength: 1
+        role:
+          type: string
+          enum:
+          - OWNER
+          - FINANCE
+          - REVIEWER
+          - AUDITOR
+        active:
+          type: boolean
+        version:
+          type: integer
+          minimum: 0
+          maximum: 9007199254740991
+    AddMember:
+      type: object
+      additionalProperties: false
+      required:
+      - issuer
+      - subject
+      - role
+      properties:
+        issuer:
+          type: string
+          format: uri
+        subject:
+          type: string
+          minLength: 1
+        role:
+          type: string
+          enum:
+          - OWNER
+          - FINANCE
+          - REVIEWER
+          - AUDITOR
+    ChangeMember:
+      type: object
+      additionalProperties: false
+      required:
+      - version
+      properties:
+        version:
+          type: integer
+          minimum: 0
+          maximum: 9007199254740991
+        role:
+          type: string
+          enum:
+          - OWNER
+          - FINANCE
+          - REVIEWER
+          - AUDITOR
+        active:
+          type: boolean
+      anyOf:
+      - required:
+        - role
+      - required:
+        - active
+    Session:
+      type: object
+      additionalProperties: false
+      required:
+      - mode
+      - authenticated
+      - csrfToken
+      properties:
+        mode:
+          type: string
+          enum:
+          - TEST
+          - LIVE
+        authenticated:
+          type: boolean
+        csrfToken:
+          type: string
+          minLength: 1
+        member:
+          $ref: '#/components/schemas/Member'
+    LearnerSession:
+      type: object
+      additionalProperties: false
+      required:
+      - mode
+      - authenticated
+      - csrfToken
+      properties:
+        mode:
+          type: string
+          enum:
+          - TEST
+          - LIVE
+        authenticated:
+          type: boolean
+        csrfToken:
+          type: string
+          minLength: 1
+        learnerId:
+          type: string
+          format: uuid
+        displayName:
+          type: string
+          minLength: 1
+    Overview:
+      type: object
+      additionalProperties: false
+      required:
+      - from
+      - to
+      - asOf
+      - grossPaise
+      - refundedPaise
+      - netPaise
+      - pendingRefundPaise
+      - openIssues
+      properties:
+        from:
+          type: string
+          format: date-time
+        to:
+          type: string
+          format: date-time
+        asOf:
+          type: string
+          format: date-time
+        grossPaise:
+          type: integer
+          minimum: 0
+          maximum: 9007199254740991
+        refundedPaise:
+          type: integer
+          minimum: 0
+          maximum: 9007199254740991
+        netPaise:
+          type: integer
+          minimum: -9007199254740991
+          maximum: 9007199254740991
+        pendingRefundPaise:
+          type: integer
+          minimum: 0
+          maximum: 9007199254740991
+        openIssues:
+          type: integer
+          minimum: 0
+          maximum: 9007199254740991
+        riskCases:
+          type: integer
+          minimum: 0
+          maximum: 9007199254740991
+        lastSyncAt:
+          type: string
+          format: date-time
+    Integration:
+      type: object
+      additionalProperties: false
+      required:
+      - mode
+      - ready
+      - queueLagSeconds
+      properties:
+        mode:
+          type: string
+          enum:
+          - TEST
+          - LIVE
+        ready:
+          type: boolean
+        queueLagSeconds:
+          type: integer
+          minimum: 0
+          maximum: 9007199254740991
+        lastWebhookAt:
+          type: string
+          format: date-time
+        lastReconciliationAt:
+          type: string
+          format: date-time
+    Audit:
+      type: object
+      additionalProperties: false
+      required:
+      - id
+      - action
+      - resource
+      - traceId
+      - createdAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        actorId:
+          type: string
+          format: uuid
+        action:
+          type: string
+          minLength: 1
+        resource:
+          type: string
+          minLength: 1
+        traceId:
+          type: string
+          minLength: 1
+        createdAt:
+          type: string
+          format: date-time
+    Notice:
+      type: object
+      additionalProperties: false
+      required:
+      - id
+      - message
+      - createdAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        message:
+          type: string
+          minLength: 1
+        createdAt:
+          type: string
+          format: date-time
+        readAt:
+          type: string
+          format: date-time
+    CreateRequest:
+      type: object
+      additionalProperties: false
+      required:
+      - reference
+      - purpose
+      - amountPaise
+      - expiresAt
+      properties:
+        reference:
+          type: string
+          minLength: 1
+        purpose:
+          type: string
+          minLength: 1
+        amountPaise:
+          type: integer
+          minimum: 100
+          maximum: 5000000
+        expiresAt:
+          type: string
+          format: date-time
+    Collection:
+      type: object
+      additionalProperties: false
+      required:
+      - id
+      - reference
+      - purpose
+      - amountPaise
+      - currency
+      - expiresAt
+      - state
+      - version
+      - createdAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        reference:
+          type: string
+          minLength: 1
+        purpose:
+          type: string
+          minLength: 1
+        amountPaise:
+          type: integer
+          minimum: 100
+          maximum: 5000000
+        currency:
+          type: string
+          enum:
+          - INR
+        expiresAt:
+          type: string
+          format: date-time
+        state:
+          type: string
+          enum:
+          - DRAFT
+          - OPEN
+          - PAID
+          - CANCELLED
+          - EXPIRED
+          - EXCEPTION
+        version:
+          type: integer
+          minimum: 0
+          maximum: 9007199254740991
+        createdAt:
+          type: string
+          format: date-time
+    Version:
+      type: object
+      additionalProperties: false
+      required:
+      - version
+      properties:
+        version:
+          type: integer
+          minimum: 0
+          maximum: 9007199254740991
+    VersionReason:
+      type: object
+      additionalProperties: false
+      required:
+      - version
+      - reason
+      properties:
+        version:
+          type: integer
+          minimum: 0
+          maximum: 9007199254740991
+        reason:
+          type: string
+          minLength: 1
+    Link:
+      type: object
+      additionalProperties: false
+      required:
+      - url
+      - expiresAt
+      - version
+      properties:
+        url:
+          type: string
+          format: uri
+        expiresAt:
+          type: string
+          format: date-time
+        version:
+          type: integer
+          minimum: 0
+          maximum: 9007199254740991
+      description: Single display only. Lost response replay returns 409 LINK_ALREADY_ISSUED.
+    Redeem:
+      type: object
+      additionalProperties: false
+      required:
+      - token
+      properties:
+        token:
+          type: string
+          minLength: 1
+    Checkout:
+      type: object
+      additionalProperties: false
+      required:
+      - purpose
+      - amountPaise
+      - currency
+      - state
+      - expiresAt
+      - retryEligible
+      properties:
+        purpose:
+          type: string
+          minLength: 1
+        amountPaise:
+          type: integer
+          minimum: 100
+          maximum: 5000000
+        currency:
+          type: string
+          enum:
+          - INR
+        state:
+          type: string
+          minLength: 1
+        expiresAt:
+          type: string
+          format: date-time
+        csrfToken:
+          type: string
+          minLength: 1
+        order:
+          $ref: '#/components/schemas/Order'
+        receiptReference:
+          type: string
+          minLength: 1
+        retryEligible:
+          type: boolean
+      description: Issue fresh CSRF on session exchange and pay. Supply order details only when ready and a receipt
+        only after verified posting.
+    Order:
+      type: object
+      additionalProperties: false
+      required:
+      - state
+      - amountPaise
+      - currency
+      properties:
+        state:
+          type: string
+          enum:
+          - QUEUED
+          - SUBMITTING
+          - READY
+          - PAID
+          - UNKNOWN
+          - FAILED
+        providerOrderId:
+          type: string
+          minLength: 1
+        keyId:
+          type: string
+          minLength: 1
+        amountPaise:
+          type: integer
+          minimum: 100
+          maximum: 5000000
+        currency:
+          type: string
+          enum:
+          - INR
+        merchantName:
+          type: string
+          minLength: 1
+    Callback:
+      type: object
+      additionalProperties: false
+      required:
+      - razorpay_order_id
+      - razorpay_payment_id
+      - razorpay_signature
+      properties:
+        razorpay_order_id:
+          type: string
+          minLength: 1
+        razorpay_payment_id:
+          type: string
+          minLength: 1
+        razorpay_signature:
+          type: string
+          minLength: 1
+    Event:
+      type: object
+      additionalProperties: true
+      required:
+      - event
+      - account_id
+      - payload
+      - created_at
+      properties:
+        event:
+          type: string
+          minLength: 1
+        account_id:
+          type: string
+          minLength: 1
+        payload:
+          $ref: '#/components/schemas/Payload'
+        created_at:
+          type: integer
+          minimum: 0
+          maximum: 9007199254740991
+    Attempt:
+      type: object
+      additionalProperties: false
+      required:
+      - id
+      - providerPaymentId
+      - status
+      properties:
+        id:
+          type: string
+          format: uuid
+        providerPaymentId:
+          type: string
+          minLength: 1
+        status:
+          type: string
+          minLength: 1
+        capturedAt:
+          type: string
+          format: date-time
+        failedAt:
+          type: string
+          format: date-time
+    Payment:
+      type: object
+      additionalProperties: false
+      required:
+      - id
+      - requestId
+      - providerPaymentId
+      - amountPaise
+      - currency
+      - status
+      - refundedPaise
+      - reservedPaise
+      - version
+      properties:
+        id:
+          type: string
+          format: uuid
+        requestId:
+          type: string
+          format: uuid
+        providerPaymentId:
+          type: string
+          minLength: 1
+        amountPaise:
+          type: integer
+          minimum: 0
+          maximum: 9007199254740991
+        currency:
+          type: string
+          enum:
+          - INR
+        status:
+          type: string
+          minLength: 1
+        capturedAt:
+          type: string
+          format: date-time
+        refundedPaise:
+          type: integer
+          minimum: 0
+          maximum: 9007199254740991
+        reservedPaise:
+          type: integer
+          minimum: 0
+          maximum: 9007199254740991
+        attempts:
+          type: array
+          items:
+            $ref: '#/components/schemas/Attempt'
+        journalIds:
+          type: array
+          items:
+            type: string
+            format: uuid
+        version:
+          type: integer
+          minimum: 0
+          maximum: 9007199254740991
+    Job:
+      type: object
+      additionalProperties: false
+      required:
+      - id
+      - state
+      properties:
+        id:
+          type: string
+          format: uuid
+        state:
+          type: string
+          minLength: 1
+    RefundInput:
+      type: object
+      additionalProperties: false
+      required:
+      - amountPaise
+      - reason
+      - version
+      properties:
+        amountPaise:
+          type: integer
+          minimum: 1
+          maximum: 9007199254740991
+        reason:
+          type: string
+          minLength: 1
+        version:
+          type: integer
+          minimum: 0
+          maximum: 9007199254740991
+    Refund:
+      type: object
+      additionalProperties: false
+      required:
+      - id
+      - paymentId
+      - amountPaise
+      - currency
+      - status
+      - version
+      properties:
+        id:
+          type: string
+          format: uuid
+        paymentId:
+          type: string
+          format: uuid
+        providerRefundId:
+          type: string
+          minLength: 1
+        amountPaise:
+          type: integer
+          minimum: 1
+          maximum: 9007199254740991
+        currency:
+          type: string
+          enum:
+          - INR
+        status:
+          type: string
+          minLength: 1
+        requestedBy:
+          type: string
+          format: uuid
+        decidedBy:
+          type: string
+          format: uuid
+        reason:
+          type: string
+          minLength: 1
+        decisionNote:
+          type: string
+          minLength: 1
+        errorCategory:
+          type: string
+          minLength: 1
+        version:
+          type: integer
+          minimum: 0
+          maximum: 9007199254740991
+    Decision:
+      type: object
+      additionalProperties: false
+      required:
+      - version
+      - decision
+      - reason
+      properties:
+        version:
+          type: integer
+          minimum: 0
+          maximum: 9007199254740991
+        decision:
+          type: string
+          enum:
+          - APPROVE
+          - REJECT
+        reason:
+          type: string
+          minLength: 1
+    Accounts:
+      type: object
+      additionalProperties: false
+      required:
+      - items
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Account'
+    Account:
+      type: object
+      additionalProperties: false
+      required:
+      - code
+      - currency
+      - debitPaise
+      - creditPaise
+      properties:
+        code:
+          type: string
+          minLength: 1
+        currency:
+          type: string
+          enum:
+          - INR
+        debitPaise:
+          type: integer
+          minimum: 0
+          maximum: 9007199254740991
+        creditPaise:
+          type: integer
+          minimum: 0
+          maximum: 9007199254740991
+    Journal:
+      type: object
+      additionalProperties: false
+      required:
+      - id
+      - sourceType
+      - sourceId
+      - currency
+      - occurredAt
+      - postedAt
+      - entries
+      properties:
+        id:
+          type: string
+          format: uuid
+        sourceType:
+          type: string
+          minLength: 1
+        sourceId:
+          type: string
+          minLength: 1
+        currency:
+          type: string
+          enum:
+          - INR
+        occurredAt:
+          type: string
+          format: date-time
+        postedAt:
+          type: string
+          format: date-time
+        entries:
+          type: array
+          items:
+            $ref: '#/components/schemas/Entry'
+          minItems: 2
+          maxItems: 2
+        reversesId:
+          type: string
+          format: uuid
+    Entry:
+      type: object
+      additionalProperties: false
+      required:
+      - accountCode
+      - side
+      - amountPaise
+      properties:
+        accountCode:
+          type: string
+          minLength: 1
+        side:
+          type: string
+          enum:
+          - DEBIT
+          - CREDIT
+        amountPaise:
+          type: integer
+          minimum: 1
+          maximum: 9007199254740991
+    RunInput:
+      type: object
+      additionalProperties: false
+      required:
+      - businessDate
+      - type
+      properties:
+        businessDate:
+          type: string
+          format: date
+        type:
+          type: string
+          enum:
+          - ACTIVITY
+          - SETTLEMENT
+    Run:
+      type: object
+      additionalProperties: false
+      required:
+      - id
+      - type
+      - businessDate
+      - state
+      - pagesRead
+      - compared
+      - differences
+      properties:
+        id:
+          type: string
+          format: uuid
+        type:
+          type: string
+          minLength: 1
+        businessDate:
+          type: string
+          format: date
+        state:
+          type: string
+          minLength: 1
+        pagesRead:
+          type: integer
+          minimum: 0
+          maximum: 9007199254740991
+        compared:
+          type: integer
+          minimum: 0
+          maximum: 9007199254740991
+        differences:
+          type: integer
+          minimum: 0
+          maximum: 9007199254740991
+        coverageThrough:
+          type: string
+          format: date-time
+        completedAt:
+          type: string
+          format: date-time
+    Review:
+      type: object
+      additionalProperties: false
+      required:
+      - version
+      - action
+      - note
+      properties:
+        version:
+          type: integer
+          minimum: 0
+          maximum: 9007199254740991
+        action:
+          type: string
+          enum:
+          - NOTE
+          - RECHECK
+        note:
+          type: string
+          minLength: 1
+    Issue:
+      type: object
+      additionalProperties: false
+      required:
+      - id
+      - entityId
+      - category
+      - state
+      - version
+      properties:
+        id:
+          type: string
+          format: uuid
+        runId:
+          type: string
+          format: uuid
+        entityId:
+          type: string
+          minLength: 1
+        category:
+          type: string
+          minLength: 1
+        state:
+          type: string
+          minLength: 1
+        note:
+          type: string
+          minLength: 1
+        version:
+          type: integer
+          minimum: 0
+          maximum: 9007199254740991
+    Assessment:
+      type: object
+      additionalProperties: false
+      required:
+      - paymentId
+      - version
+      - ruleHits
+      - evidence
+      - modelAvailable
+      properties:
+        paymentId:
+          type: string
+          format: uuid
+        version:
+          type: integer
+          minimum: 0
+          maximum: 9007199254740991
+        ruleHits:
+          type: array
+          items:
+            type: string
+            minLength: 1
+        evidence:
+          type: array
+          items:
+            $ref: '#/components/schemas/Evidence'
+        modelAvailable:
+          type: boolean
+        score:
+          type: number
+        modelVersion:
+          type: string
+          minLength: 1
+    Evidence:
+      type: object
+      additionalProperties: false
+      required:
+      - name
+      - value
+      - observedAt
+      properties:
+        name:
+          type: string
+          minLength: 1
+        value:
+          type: string
+          minLength: 1
+        observedAt:
+          type: string
+          format: date-time
+    Case:
+      type: object
+      additionalProperties: false
+      required:
+      - id
+      - priority
+      - state
+      - assessment
+      - history
+      - version
+      properties:
+        id:
+          type: string
+          format: uuid
+        priority:
+          type: string
+          minLength: 1
+        state:
+          type: string
+          minLength: 1
+        assigneeId:
+          type: string
+          format: uuid
+        assessment:
+          $ref: '#/components/schemas/Assessment'
+        history:
+          type: array
+          items:
+            $ref: '#/components/schemas/CaseAction'
+        version:
+          type: integer
+          minimum: 0
+          maximum: 9007199254740991
+    CaseAction:
+      type: object
+      additionalProperties: false
+      required:
+      - actorId
+      - action
+      - createdAt
+      properties:
+        actorId:
+          type: string
+          format: uuid
+        action:
+          type: string
+          minLength: 1
+        reason:
+          type: string
+          minLength: 1
+        createdAt:
+          type: string
+          format: date-time
+    Disposition:
+      type: object
+      additionalProperties: false
+      required:
+      - version
+      - outcome
+      - reason
+      properties:
+        version:
+          type: integer
+          minimum: 0
+          maximum: 9007199254740991
+        outcome:
+          type: string
+          enum:
+          - EXPECTED
+          - CONCERN
+          - INSUFFICIENT_DATA
+        reason:
+          type: string
+          minLength: 1
+    Model:
+      type: object
+      additionalProperties: false
+      required:
+      - eligible
+      - health
+      properties:
+        eligible:
+          type: boolean
+        health:
+          type: string
+          minLength: 1
+        activeVersion:
+          type: string
+          minLength: 1
+        evaluatedFrom:
+          type: string
+          format: date-time
+        evaluatedTo:
+          type: string
+          format: date-time
+        metrics:
+          type: array
+          items:
+            $ref: '#/components/schemas/Evidence'
+    Course:
+      type: object
+      additionalProperties: false
+      required:
+      - id
+      - title
+      - summary
+      - pricePaise
+      - currency
+      - version
+      - state
+      properties:
+        id:
+          type: string
+          format: uuid
+        title:
+          type: string
+          minLength: 1
+        summary:
+          type: string
+          minLength: 1
+        pricePaise:
+          type: integer
+          minimum: 100
+          maximum: 5000000
+        currency:
+          type: string
+          enum:
+          - INR
+        version:
+          type: integer
+          minimum: 0
+          maximum: 9007199254740991
+        state:
+          type: string
+          minLength: 1
+        syllabus:
+          type: array
+          items:
+            $ref: '#/components/schemas/LessonSummary'
+    LessonSummary:
+      type: object
+      additionalProperties: false
+      required:
+      - id
+      - title
+      - position
+      properties:
+        id:
+          type: string
+          format: uuid
+        title:
+          type: string
+          minLength: 1
+        position:
+          type: integer
+          minimum: 0
+          maximum: 9007199254740991
+    Lesson:
+      type: object
+      additionalProperties: false
+      required:
+      - id
+      - courseId
+      - title
+      - position
+      - protectedText
+      properties:
+        id:
+          type: string
+          format: uuid
+        courseId:
+          type: string
+          format: uuid
+        title:
+          type: string
+          minLength: 1
+        position:
+          type: integer
+          minimum: 0
+          maximum: 9007199254740991
+        protectedText:
+          type: string
+          minLength: 1
+    LessonInput:
+      type: object
+      additionalProperties: false
+      required:
+      - title
+      - position
+      - protectedText
+      properties:
+        title:
+          type: string
+          minLength: 1
+        position:
+          type: integer
+          minimum: 0
+          maximum: 9007199254740991
+        protectedText:
+          type: string
+          minLength: 1
+    CourseInput:
+      type: object
+      additionalProperties: false
+      required:
+      - title
+      - summary
+      - pricePaise
+      - lessons
+      properties:
+        title:
+          type: string
+          minLength: 1
+        summary:
+          type: string
+          minLength: 1
+        pricePaise:
+          type: integer
+          minimum: 100
+          maximum: 5000000
+        lessons:
+          type: array
+          items:
+            $ref: '#/components/schemas/LessonInput'
+          minItems: 1
+    Revision:
+      type: object
+      additionalProperties: false
+      required:
+      - version
+      - action
+      properties:
+        version:
+          type: integer
+          minimum: 0
+          maximum: 9007199254740991
+        action:
+          type: string
+          enum:
+          - PUBLISH
+          - ARCHIVE
+          - CHANGE_PRICE
+        pricePaise:
+          type: integer
+          minimum: 100
+          maximum: 5000000
+      oneOf:
+      - properties:
+          action:
+            type: string
+            enum:
+            - CHANGE_PRICE
+        required:
+        - pricePaise
+      - properties:
+          action:
+            type: string
+            enum:
+            - PUBLISH
+            - ARCHIVE
+        not:
+          required:
+          - pricePaise
+    StartOrder:
+      type: object
+      additionalProperties: false
+      required:
+      - courseId
+      - courseVersion
+      properties:
+        courseId:
+          type: string
+          format: uuid
+        courseVersion:
+          type: integer
+          minimum: 0
+          maximum: 9007199254740991
+    Purchase:
+      type: object
+      additionalProperties: false
+      required:
+      - id
+      - courseId
+      - title
+      - reference
+      - pricePaise
+      - currency
+      - state
+      - accessState
+      - createdAt
+      - expiresAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        courseId:
+          type: string
+          format: uuid
+        title:
+          type: string
+          minLength: 1
+        reference:
+          type: string
+          minLength: 1
+        pricePaise:
+          type: integer
+          minimum: 100
+          maximum: 5000000
+        currency:
+          type: string
+          enum:
+          - INR
+        state:
+          type: string
+          minLength: 1
+        accessState:
+          type: string
+          minLength: 1
+        createdAt:
+          type: string
+          format: date-time
+        expiresAt:
+          type: string
+          format: date-time
+        receiptReference:
+          type: string
+          minLength: 1
+        refundStatus:
+          type: string
+          minLength: 1
+        requestId:
+          type: string
+          format: uuid
+        paymentId:
+          type: string
+          format: uuid
+        enrollmentHistory:
+          type: array
+          items:
+            type: string
+            minLength: 1
+      description: Omit internal request, payment and enrollment history fields for learners. Never expose provider
+        IDs.
+    SupportInput:
+      type: object
+      additionalProperties: false
+      required:
+      - category
+      - reason
+      properties:
+        category:
+          type: string
+          minLength: 1
+        reason:
+          type: string
+          minLength: 1
+    Ticket:
+      type: object
+      additionalProperties: false
+      required:
+      - id
+      - orderId
+      - category
+      - reason
+      - state
+      - version
+      properties:
+        id:
+          type: string
+          format: uuid
+        orderId:
+          type: string
+          format: uuid
+        category:
+          type: string
+          minLength: 1
+        reason:
+          type: string
+          minLength: 1
+        state:
+          type: string
+          minLength: 1
+        reply:
+          type: string
+          minLength: 1
+        refundId:
+          type: string
+          format: uuid
+        version:
+          type: integer
+          minimum: 0
+          maximum: 9007199254740991
+    TicketReview:
+      type: object
+      additionalProperties: false
+      required:
+      - version
+      - decision
+      - reply
+      properties:
+        version:
+          type: integer
+          minimum: 0
+          maximum: 9007199254740991
+        decision:
+          type: string
+          minLength: 1
+        reply:
+          type: string
+          minLength: 1
+        refundId:
+          type: string
+          format: uuid
+    Payload:
+      type: object
+      additionalProperties: true
+    MemberList:
+      type: object
+      additionalProperties: false
+      required:
+      - items
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Member'
+        nextCursor:
+          type: string
+          minLength: 1
+    AuditList:
+      type: object
+      additionalProperties: false
+      required:
+      - items
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Audit'
+        nextCursor:
+          type: string
+          minLength: 1
+    NoticeList:
+      type: object
+      additionalProperties: false
+      required:
+      - items
+      - unseenCount
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Notice'
+        nextCursor:
+          type: string
+          minLength: 1
+        unseenCount:
+          type: integer
+          minimum: 0
+          maximum: 9007199254740991
+    CollectionList:
+      type: object
+      additionalProperties: false
+      required:
+      - items
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Collection'
+        nextCursor:
+          type: string
+          minLength: 1
+    PaymentList:
+      type: object
+      additionalProperties: false
+      required:
+      - items
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Payment'
+        nextCursor:
+          type: string
+          minLength: 1
+    RefundList:
+      type: object
+      additionalProperties: false
+      required:
+      - items
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Refund'
+        nextCursor:
+          type: string
+          minLength: 1
+    JournalList:
+      type: object
+      additionalProperties: false
+      required:
+      - items
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Journal'
+        nextCursor:
+          type: string
+          minLength: 1
+    RunList:
+      type: object
+      additionalProperties: false
+      required:
+      - items
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Run'
+        nextCursor:
+          type: string
+          minLength: 1
+    IssueList:
+      type: object
+      additionalProperties: false
+      required:
+      - items
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Issue'
+        nextCursor:
+          type: string
+          minLength: 1
+    CaseList:
+      type: object
+      additionalProperties: false
+      required:
+      - items
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Case'
+        nextCursor:
+          type: string
+          minLength: 1
+    CourseList:
+      type: object
+      additionalProperties: false
+      required:
+      - items
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Course'
+        nextCursor:
+          type: string
+          minLength: 1
+    PurchaseList:
+      type: object
+      additionalProperties: false
+      required:
+      - items
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Purchase'
+        nextCursor:
+          type: string
+          minLength: 1
+    TicketList:
+      type: object
+      additionalProperties: false
+      required:
+      - items
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Ticket'
+        nextCursor:
+          type: string
+          minLength: 1
