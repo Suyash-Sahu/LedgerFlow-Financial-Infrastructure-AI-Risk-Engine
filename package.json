@@ -7,13 +7,20 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "vitest run",
+    "test": "vitest run src",
     "typecheck": "tsc --noEmit",
     "contract": "redocly lint LedgerFlow-OpenAPI.yaml --extends=minimal",
-    "types": "openapi-typescript LedgerFlow-OpenAPI.yaml -o src/lib/api.generated.ts"
+    "types": "openapi-typescript LedgerFlow-OpenAPI.yaml -o src/lib/api.generated.ts",
+    "test:integration": "vitest run tests/integration",
+    "db:setup": "node ops/setup.mjs",
+    "postinstall": "prisma generate"
   },
   "dependencies": {
+    "@prisma/adapter-pg": "7.10.1",
+    "@prisma/client": "7.10.1",
+    "dotenv": "18.0.10",
     "next": "16.5.3",
+    "pg": "8.23.1",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "server-only": "0.0.1",
@@ -22,12 +29,15 @@
   "devDependencies": {
     "@redocly/cli": "2.99.0",
     "@tailwindcss/turbopack": "4.3.3",
+    "@testcontainers/postgresql": "12.2.4",
     "@types/node": "24.19.5",
+    "@types/pg": "8.23.1",
     "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
     "eslint": "10.17.0",
     "eslint-config-next": "16.5.3",
     "openapi-typescript": "7.13.0",
+    "prisma": "7.10.1",
     "tailwindcss": "4.3.3",
     "typescript": "5.9.3",
     "vitest": "5.1.2"

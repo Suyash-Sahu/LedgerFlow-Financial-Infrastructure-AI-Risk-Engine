@@ -26,3 +26,16 @@ Reviewed 6cf65f7 on Windows, Node 24.20.0 and npm 11.19.0. Versions in README.
 | Inspect HTML, static assets and git status | No private probe or secret markers, single repository | 11 files scanned without matches. Local environment ignored. One Git root. |
 
 Docker engine offline. No external services required or tested.
+
+## Part 2 · PASS · PostgreSQL and Prisma
+
+Working tree based on f55bc25. Developer commit pending. Windows, Node 24.20.0, PostgreSQL 17.11, Prisma 7.10.1, Testcontainers 12.2.4.
+
+| Action | Expected | Observed |
+|---|---|---|
+| Compose config, start postgres, Prisma validate and migrate dev | Healthy local database with one reviewed migration | Healthy on loopback port 55432. Migration 20270101113633_merchant_and_access applied. |
+| npm run test:integration | Repeatable migrations on disposable PostgreSQL, constrained data and restricted roles | First failed before schema existed. Passed after implementation and clean install. Deploy ran twice. Checked Prisma web reads, singleton merchant, immutable binding, identity uniqueness, session lifetime, denied DDL and audit edits, worker session denial. |
+| Restart postgres, compare system identifier and migration timestamp, check Prisma status | Volume preserved and no activity | Same cluster and migration, fully applied. All four tables empty before and after. No provider account configured. T01 database portion only. |
+| npm ci, npm test, contract, types, typecheck, lint and build | Reproducible client generation and passing regressions | Clean install passed after stopping development to release a Windows file lock. Eight unit tests passed, contract validated, types regenerated and production build passed. Restored localhost port 3000 with HTTP 200 and TEST. |
+
+Keycloak image pulled and Compose configuration validated. Login remains for Part 3.

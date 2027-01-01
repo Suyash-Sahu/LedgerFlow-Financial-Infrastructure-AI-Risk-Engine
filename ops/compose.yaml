@@ -1,0 +1,35 @@
+name: ledgerflow
+services:
+  postgres:
+    image: postgres:17-alpine@sha256:b0f9560a2de083e2cc7382e75f808c7381a32852a7ec49117deedb300e552b24
+    ports: ["127.0.0.1:55432:5432"]
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Run npm run db:setup}
+      OWNER_PASSWORD: ${OWNER_PASSWORD:?}
+      WEB_PASSWORD: ${WEB_PASSWORD:?}
+      WORKER_PASSWORD: ${WORKER_PASSWORD:?}
+      KC_PASSWORD: ${KC_PASSWORD:?}
+    volumes:
+      - data:/var/lib/postgresql/data
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "lf_owner", "-d", "ledgerflow"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.8.4@sha256:d6fa62cdbf02f731d58ecc23d26dc90d3696a7bd839d6452189ad19b454bb165
+    command: start-dev
+    ports: ["127.0.0.1:8180:8080"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://postgres:5432/keycloak
+      KC_DB_USERNAME: lf_keycloak
+      KC_DB_PASSWORD: ${KC_PASSWORD:?}
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KC_ADMIN_PASSWORD:?}
+volumes:
+  data: {}

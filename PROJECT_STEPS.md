@@ -9,7 +9,7 @@
 Keep `PROJECT_STEPS.md`, `LedgerFlow-PRD.md` and `LedgerFlow-OpenAPI.yaml` together at the repository root. The contract was reconstructed from the PRD catalog. Confirm inferred field names, cookie names and filters before freezing client types. Checkboxes represent observed implementation results only.
 
 - Work on **one part at a time**. Run the checks in that part and rerun earlier tests. Tick the box only after the observed result matches. If a required check fails, fix it before moving on.
-- At each **Pass** line, record the commit, environment, test command or manual action, expected result, actual result and redacted evidence in `docs/test-log.md`. Commit the tested change. Never store tokens, personal details, checkout links or raw webhooks in evidence.
+- At each **Pass** line, record the commit, environment, test command or manual action, expected result, actual result and redacted evidence in `docs/test-log.md`. The developer reviews and commits from PowerShell. Leave changes unstaged and explain the purpose of each edited file. Never store tokens, personal details, checkout links or raw webhooks in evidence.
 - If a conditional capability is unavailable, write **UNVERIFIED**, explain why, and leave that capability disabled. Never report it as passed. Missing payment credentials block the payment milestone. Missing live data does not block the Test Mode demo.
 - For each feature, work in this order: read the relevant contract → write a failing test → add the smallest required migration → implement the service and endpoint → connect the screen → verify the full journey. A rough screen sketch can come first. Style it after the real data works.
 
@@ -119,21 +119,21 @@ npm pkg set "scripts.test=vitest run" "scripts.typecheck=tsc --noEmit" "scripts.
 
 ```powershell
 # Repository root
+npm run db:setup
 docker compose -f ops/compose.yaml config --quiet
-docker compose -f ops/compose.yaml up -d postgres
+docker compose -f ops/compose.yaml up -d --wait postgres
 docker compose -f ops/compose.yaml ps
 npx prisma validate
-npx prisma migrate dev --name merchant_and_access --create-only
-# Review and complete the SQL before continuing.
-npx prisma migrate dev
+# The first migration is already reviewed. Replay it on fresh databases.
+npx prisma migrate deploy
 npx prisma generate
 npm run test:integration
 ```
 
 **Test before continuing**
 
-- [ ] A clean PostgreSQL container migrates successfully twice without duplicate objects. Prisma connects to its configured database. Runtime user cannot drop schema objects.
-- [ ] Restart the local database without deleting the volume. Existing configuration persists. Verify no fabricated activity on an empty installation. **T01** starts here.
+- [x] A clean PostgreSQL container migrates successfully twice without duplicate objects. Prisma connects to its configured database. Runtime user cannot drop schema objects.
+- [x] Restart the local database without deleting the volume. Existing configuration persists. Verify no fabricated activity on an empty installation. **T01** starts here.
 
 **Pass:** A clean install is reproducible. Add later migrations in sequence and never edit a migration already deployed.
 

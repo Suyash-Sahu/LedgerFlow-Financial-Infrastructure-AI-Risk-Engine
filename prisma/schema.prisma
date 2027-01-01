@@ -1,0 +1,82 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  OWNER
+  FINANCE
+  REVIEWER
+  AUDITOR
+}
+
+enum Mode {
+  TEST
+  LIVE
+}
+
+model Merchant {
+  id                 String  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  displayName        String  @map("display_name")
+  environment        Mode
+  providerAccountRef String  @unique @map("provider_account_ref")
+  currency           String  @default("INR")
+  timezone           String  @default("Asia/Kolkata")
+  active             Boolean @default(true)
+
+  @@map("merchants")
+}
+
+model Member {
+  id          String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  issuer      String
+  subject     String
+  displayName String         @map("display_name")
+  role        Role
+  active      Boolean        @default(true)
+  version     Int            @default(0)
+  createdAt   DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
+  sessions    StaffSession[]
+  events      AuditEvent[]
+
+  @@unique([issuer, subject])
+  @@map("members")
+}
+
+model StaffSession {
+  id            String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  memberId      String    @map("member_id") @db.Uuid
+  member        Member    @relation(fields: [memberId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  memberVersion Int       @map("member_version")
+  tokenDigest   Bytes     @unique @map("token_digest")
+  csrfDigest    Bytes     @map("csrf_digest")
+  createdAt     DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  lastSeenAt    DateTime  @default(now()) @map("last_seen_at") @db.Timestamptz(3)
+  expiresAt     DateTime  @map("expires_at") @db.Timestamptz(3)
+  revokedAt     DateTime? @map("revoked_at") @db.Timestamptz(3)
+
+  @@index([memberId])
+  @@index([expiresAt])
+  @@map("staff_sessions")
+}
+
+model AuditEvent {
+  id             String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  actorId        String?  @map("actor_id") @db.Uuid
+  actor          Member?  @relation(fields: [actorId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  action         String
+  resource       String
+  traceId        String   @map("trace_id")
+  redactedChange Json?    @map("redacted_change")
+  reason         String?
+  outcome        String
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@index([traceId])
+  @@index([createdAt, id])
+  @@map("audit_events")
+}
