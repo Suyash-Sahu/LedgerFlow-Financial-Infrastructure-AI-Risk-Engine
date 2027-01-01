@@ -39,3 +39,17 @@ Working tree based on f55bc25. Developer commit pending. Windows, Node 24.20.0, 
 | npm ci, npm test, contract, types, typecheck, lint and build | Reproducible client generation and passing regressions | Clean install passed after stopping development to release a Windows file lock. Eight unit tests passed, contract validated, types regenerated and production build passed. Restored localhost port 3000 with HTTP 200 and TEST. |
 
 Keycloak image pulled and Compose configuration validated. Login remains for Part 3.
+
+## Part 3 · Implemented, authenticated acceptance pending
+
+Working tree based on 7d550cc. Developer commit pending. Windows, local Next.js development, Keycloak 26.8.4, PostgreSQL 17, openid-client 6.9.1.
+
+| Check | Expected and observed |
+|---|---|
+| First run before handlers | Session and protected routes returned 404 as expected before implementation. |
+| Local operator setup | Verified required password and OTP executions, exact provider subject and one audited bootstrap. No additional staff identities created. |
+| npm test | 12 passed, including missing or stale MFA, CSRF, untrusted origin, wrong roles and last-owner checks at policy level. |
+| npm run test:integration | Four passed. Disposable migration replay, anonymous TEST session, protected API 401 responses, protected page redirects, real Keycloak form, PKCE, cookie attributes and cancellation followed by rejected state replay. |
+| npm run contract, typecheck, lint and build | Valid contract, types and production build. No lint errors. Four warnings in an unrelated local modernize hook. Dev server restored, login HTTP 200. |
+| Browser and T09 | Keycloak enrollment completed. The user reported a rejected MFA callback. Successful dashboard login, refresh, protected team listing, sign-out, browser back and HTTPS cookie behavior remain UNVERIFIED. Verify staff creation, role changes and suspension using a second consenting person when available. |
+| MFA repair | Both required executions had no AMR lifetime configured. Applied and read back 300 seconds for pwd and otp. Ran the local operator setup twice without reprovisioning accounts. All 12 unit tests and 3 HTTP integration checks passed. These checks do not submit credentials. |

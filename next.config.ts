@@ -6,6 +6,7 @@ parseConfig(process.env);
 
 const nextConfig: NextConfig = {
   devIndicators: false,
+  logging: { incomingRequests: false },
   turbopack: {
     root: process.cwd(),
     rules: {

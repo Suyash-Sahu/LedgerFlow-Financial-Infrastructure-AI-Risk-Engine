@@ -148,7 +148,7 @@ npm run test:integration
 
 **API checklist** · Base `/api/v1`
 
-- [ ] `GET /session` · Bootstrap mode and CSRF token
+- [x] `GET /session` · Bootstrap mode and CSRF token
 - [ ] `POST /session/logout` · Clear local session and cookies
 - [ ] `GET /members` · List provisioned staff, roles and account states
 - [ ] `POST /members` · Enrol a verified Keycloak subject with one role
@@ -156,8 +156,10 @@ npm run test:integration
 
 **Test before continuing**
 
-- [ ] Start signed out. Inspect `http://localhost:3000/api/v1/session`. Expect TEST, authenticated false and a CSRF token. Confirm protected API calls reject anonymous access.
+- [x] Start signed out. Inspect `http://localhost:3000/api/v1/session`. Expect TEST, authenticated false and a CSRF token. Confirm protected API calls reject anonymous access.
 - [ ] Sign in, refresh, sign out and try the previous page. Suspend a member in another session and verify the next protected call fails. Test last-owner protection, missing CSRF and wrong roles. Start **T09**.
+
+**Current evidence** — All five handlers exist. Unchecked operations require real authenticated acceptance. See `docs/test-log.md`.
 
 **Pass:** The browser, real identity provider, backend and database work together without any payment credentials.
 

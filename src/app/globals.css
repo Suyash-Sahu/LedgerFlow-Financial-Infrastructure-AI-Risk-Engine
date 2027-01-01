@@ -1,5 +1,51 @@
 @import "tailwindcss";
 
+.panel {
+  background: white;
+  border: 1px solid #dae4e4;
+  border-radius: 16px;
+  padding: clamp(1.25rem, 4vw, 2.5rem);
+}
+.panel h1 {
+  font-size: 1.75rem;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  margin: 0.5rem 0;
+}
+.label {
+  color: #12685b;
+  font-size: 0.8rem;
+  letter-spacing: 0.08em;
+  font-weight: 700;
+}
+.action,
+button {
+  cursor: pointer;
+  display: inline-block;
+  background: #095c51;
+  color: white;
+  padding: 0.7rem 1rem;
+  border-radius: 0.5rem;
+}
+.action {
+  margin-top: 1.5rem;
+}
+button:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+input,
+select {
+  padding: 0.65rem;
+  border: 1px solid #adbfbf;
+  border-radius: 0.5rem;
+  max-width: 100%;
+}
+[role="alert"] {
+  color: #962d19;
+  margin-top: 1rem;
+}
+
 body {
   background: #f3f6f6;
   color: #132c40;

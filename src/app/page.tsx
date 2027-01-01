@@ -7,7 +7,12 @@ export default function Home() {
         <h1 className="flex items-center gap-3 text-3xl font-semibold tracking-tight">
           <svg aria-hidden="true" width="36" height="36" viewBox="0 0 36 36">
             <rect width="36" height="36" rx="10" fill="#095c51" />
-            <path d="M10 9v17h16M16 19h10M16 12h7" stroke="white" strokeWidth="3" fill="none" />
+            <path
+              d="M10 9v17h16M16 19h10M16 12h7"
+              stroke="white"
+              strokeWidth="3"
+              fill="none"
+            />
           </svg>
           LedgerFlow
         </h1>
@@ -17,7 +22,12 @@ export default function Home() {
             {config.APP_MODE}
           </strong>
         </div>
-        <p className="mt-3 text-sm text-slate-600">Live payments are disabled.</p>
+        <p className="mt-3 text-sm text-slate-600">
+          Live payments are disabled.
+        </p>
+        <a className="action" href="/staff">
+          Staff sign-in →
+        </a>
       </section>
     </main>
   );

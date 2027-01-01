@@ -48,16 +48,17 @@ model Member {
 }
 
 model StaffSession {
-  id            String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  memberId      String    @map("member_id") @db.Uuid
-  member        Member    @relation(fields: [memberId], references: [id], onDelete: Restrict, onUpdate: Restrict)
-  memberVersion Int       @map("member_version")
-  tokenDigest   Bytes     @unique @map("token_digest")
-  csrfDigest    Bytes     @map("csrf_digest")
-  createdAt     DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
-  lastSeenAt    DateTime  @default(now()) @map("last_seen_at") @db.Timestamptz(3)
-  expiresAt     DateTime  @map("expires_at") @db.Timestamptz(3)
-  revokedAt     DateTime? @map("revoked_at") @db.Timestamptz(3)
+  id              String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  memberId        String    @map("member_id") @db.Uuid
+  member          Member    @relation(fields: [memberId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  authenticatedAt DateTime? @map("authenticated_at") @db.Timestamptz(3)
+  memberVersion   Int       @map("member_version")
+  tokenDigest     Bytes     @unique @map("token_digest")
+  csrfDigest      Bytes     @map("csrf_digest")
+  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  lastSeenAt      DateTime  @default(now()) @map("last_seen_at") @db.Timestamptz(3)
+  expiresAt       DateTime  @map("expires_at") @db.Timestamptz(3)
+  revokedAt       DateTime? @map("revoked_at") @db.Timestamptz(3)
 
   @@index([memberId])
   @@index([expiresAt])
@@ -79,4 +80,36 @@ model AuditEvent {
   @@index([traceId])
   @@index([createdAt, id])
   @@map("audit_events")
+}
+
+model StaffLogin {
+  stateHash   Bytes    @id @map("state_hash")
+  browserHash Bytes    @map("browser_hash")
+  verifier    String
+  nonce       String
+  expiresAt   DateTime @map("expires_at") @db.Timestamptz(3)
+
+  @@index([expiresAt])
+  @@map("staff_logins")
+}
+
+model VerifiedStaff {
+  issuer      String
+  subject     String
+  displayName String   @map("display_name")
+  verifiedAt  DateTime @map("verified_at") @db.Timestamptz(3)
+
+  @@id([issuer, subject])
+  @@map("verified_staff")
+}
+
+model StaffCommand {
+  actorId String @map("actor_id") @db.Uuid
+  target  String
+  key     String @db.Uuid
+  digest  Bytes
+  result  Json
+
+  @@id([actorId, target, key])
+  @@map("staff_commands")
 }
