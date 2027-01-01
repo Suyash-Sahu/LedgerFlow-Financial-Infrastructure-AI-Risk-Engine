@@ -12,3 +12,17 @@ Reviewed commit `0964726` on Windows with PowerShell and Python. No runtime serv
 | Compare process privileges with PRD sections 7–8 and 22 | Separate web, worker and scorer permissions | Worker alone invokes posting. Python writes predictions only. Migration owner controls DDL. |
 
 These are paper walkthroughs. Database enforcement and provider behavior remain untested until implementation.
+
+## Part 1 · PASS · Next.js application
+
+Reviewed 6cf65f7 on Windows, Node 24.20.0 and npm 11.19.0. Versions in README.
+
+| Action | Expected | Observed |
+|---|---|---|
+| npm ci and npm test | Accept only TEST | Missing module failed before implementation. All seven tests passed after clean install. ESLint peer warnings and deprecated type generator reported. |
+| npm run contract and npm run types | Valid schema and browser types | Passed after clarifying the pricePaise exclusion. |
+| Next dev, GET localhost port 3000 | TEST visible | HTTP 200 and TEST. Stopped before build. |
+| npm run typecheck, npm run lint, npm run build | All exit successfully | Passed. Home prerendered with TEST. |
+| Inspect HTML, static assets and git status | No private probe or secret markers, single repository | 11 files scanned without matches. Local environment ignored. One Git root. |
+
+Docker engine offline. No external services required or tested.
